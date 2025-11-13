@@ -1,0 +1,179 @@
+﻿@model LoadTemplateSystems.Models.ViewModels.LoadTemplateVM
+
+@{
+    ViewData["Title"] = "Edit Template";
+
+    var allSkus = (List<LoadTemplateSystems.Models.SKU>)ViewBag.SkuList;
+    var allUoms = (List<LoadTemplateSystems.Models.SKUUOM>)ViewBag.UomList;
+}
+
+<h2>Edit Template</h2>
+
+<!-- HEADER FORM -->
+<form method="post" asp-action="Edit">
+    <input type="hidden" name="UID" value="@Model.UID" />
+
+    <div class="mb-3">
+        <label>Template Name</label>
+        <input class="form-control" asp-for="TemplateName" />
+    </div>
+
+    <div class="mb-3">
+        <label>Description</label>
+        <input class="form-control" asp-for="TemplateDescription" />
+    </div>
+
+    <button class="btn btn-success" name="submit" value="SaveHeader" data-noload>
+        Save Header
+    </button>
+
+    <a href="/LoadTemplates/Index" class="btn btn-secondary" data-noload>
+        Back
+    </a>
+
+    <a href="/LoadTemplates/Delete?uid=@Model.UID"
+       class="btn btn-danger float-end"
+       onclick="return confirm('Delete this template?')"
+       data-noload>
+        Delete Template
+    </a>
+</form>
+
+<hr />
+
+<h3>Template Items</h3>
+
+<button class="btn btn-primary" type="button" onclick="openModal()" data-noload>
+    Add Products
+</button>
+
+<form method="post" asp-action="Edit" class="mt-3">
+    <input type="hidden" name="UID" value="@Model.UID" />
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Select</th>
+                <th>SKU</th>
+                <th>Name</th>
+                <th>UOM</th>
+                <th>Mon</th>
+                <th>Tue</th>
+                <th>Wed</th>
+                <th>Thu</th>
+                <th>Fri</th>
+                <th>Sat</th>
+                <th>Sun</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @for (int i = 0; i < Model.Lines.Count; i++)
+            {
+                var line = Model.Lines[i];
+
+                <tr>
+                    <td>
+                        <input type="checkbox" name="selectedLineUids" value="@line.UID" />
+                    </td>
+
+                    <td>
+                        @line.SKUCode
+                        <input type="hidden" name="Lines[@i].UID" value="@line.UID" />
+                        <input type="hidden" name="Lines[@i].SKUCode" value="@line.SKUCode" />
+                    </td>
+
+                    <td>@line.SKUName</td>
+
+                    <td>
+                        <select name="Lines[@i].UOMCode" class="form-select">
+                            @foreach (var u in allUoms.Where(x => x.SKUCode == line.SKUCode))
+                            {
+                                <option value="@u.Code" selected="@(u.Code == line.UOMCode)">
+                                    @u.Name
+                                </option>
+                            }
+                        </select>
+                    </td>
+
+                    <td><input type="number" step="1" name="Lines[@i].MonQty" class="form-control" value="@line.MonQty" /></td>
+                    <td><input type="number" step="1" name="Lines[@i].TueQty" class="form-control" value="@line.TueQty" /></td>
+                    <td><input type="number" step="1" name="Lines[@i].WedQty" class="form-control" value="@line.WedQty" /></td>
+                    <td><input type="number" step="1" name="Lines[@i].ThuQty" class="form-control" value="@line.ThuQty" /></td>
+                    <td><input type="number" step="1" name="Lines[@i].FriQty" class="form-control" value="@line.FriQty" /></td>
+                    <td><input type="number" step="1" name="Lines[@i].SatQty" class="form-control" value="@line.SatQty" /></td>
+                    <td><input type="number" step="1" name="Lines[@i].SunQty" class="form-control" value="@line.SunQty" /></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <button class="btn btn-success" name="submit" value="SaveLines">
+        Save Lines
+    </button>
+
+    <button class="btn btn-danger" name="submit" value="DeleteLines">
+        Delete Selected
+    </button>
+</form>
+
+<!-- ADD PRODUCTS MODAL -->
+<form method="post" asp-action="Edit">
+    <input type="hidden" name="UID" value="@Model.UID" />
+
+    <div id="addModal" style="display:none;">
+        <h4>Add Products</h4>
+
+        <input id="modalSearch" class="form-control mb-2" placeholder="Search SKU" onkeyup="filterModal()" />
+
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Select</th>
+                    <th>SKU Code</th>
+                    <th>Name</th>
+                </tr>
+            </thead>
+            <tbody id="skuListBody">
+                @foreach (var s in allSkus)
+                {
+                    <tr>
+                        <td>
+                            <input type="checkbox" name="skuCodes" value="@s.Code" />
+                        </td>
+                        <td>@s.Code</td>
+                        <td>@s.Name</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <button type="submit" name="submit" value="AddProducts" class="btn btn-primary">
+            Add Selected
+        </button>
+
+        <button type="button" class="btn btn-secondary" onclick="closeModal()" data-noload>
+            Close
+        </button>
+    </div>
+</form>
+
+@section Scripts{
+<script>
+    function openModal() {
+        document.getElementById("addModal").style.display = "block";
+    }
+
+    function closeModal() {
+        document.getElementById("addModal").style.display = "none";
+    }
+
+    function filterModal() {
+        let term = document.getElementById("modalSearch").value.toLowerCase();
+
+        document.querySelectorAll("#skuListBody tr").forEach(row => {
+            row.style.display = row.innerText.toLowerCase().includes(term) ? "" : "none";
+        });
+    }
+</script>
+}

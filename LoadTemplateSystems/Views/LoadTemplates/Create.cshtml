@@ -1,0 +1,25 @@
+﻿@model LoadTemplateSystems.Models.ViewModels.LoadTemplateVM
+
+@{
+    ViewData["Title"] = "Add New Template";
+}
+
+<h2>Add New Template</h2>
+
+<form method="post" asp-action="Create">
+    <div class="mt-2">
+        <label>Template Name</label>
+        <input class="form-control" asp-for="TemplateName" />
+    </div>
+
+    <div class="mt-2">
+        <label>Description</label>
+        <input class="form-control" asp-for="TemplateDescription" />
+    </div>
+
+    <button class="btn btn-success mt-3" type="submit">Save</button>
+
+    <a href="@Url.Action("Index")" class="btn btn-secondary mt-3">
+        Back
+    </a>
+</form>
